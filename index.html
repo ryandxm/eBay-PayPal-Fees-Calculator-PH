@@ -597,6 +597,44 @@
     text-align: center;
   }
 
+  .calculator-mode-switch{
+    max-width:400px;
+    margin:0 auto 10px;
+    padding:4px;
+    display:flex;
+    gap:4px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+  }
+  .calculator-mode-switch button{
+    flex:1;
+    min-height:34px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:var(--text-dim);
+    font:600 11px 'IBM Plex Mono', monospace;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .calculator-mode-switch button.active{
+    background:var(--calc-accent-dim);
+    color:var(--calc-accent-text);
+  }
+  .calculator-mode-panel[hidden]{ display:none; }
+  .rmb-calculator-card{
+    max-width:400px;
+    margin:0 auto 10px;
+  }
+  .rmb-calculator-card .field:last-child{ margin-bottom:0; }
+  .rmb-calculator-note{
+    color:var(--text-faint);
+    font-size:10.5px;
+    line-height:1.45;
+    margin:2px 0 0;
+  }
+
   .calculator-shell{
     max-width: 400px;
     margin: 0 auto;
@@ -1636,8 +1674,15 @@
   <!-- ===================== CALCULATOR TAB ===================== -->
   <div id="calculatorTab" role="tabpanel" aria-labelledby="tabCalculatorBtn">
     <div class="eyebrow">Utility</div>
-    <h1>Forex + Calculator</h1>
-    <p class="sub">Live USD reference rates and quick arithmetic.</p>
+    <h1 id="calculatorTitle">Forex + Calculator</h1>
+    <p class="sub" id="calculatorSub">Live USD reference rates and quick arithmetic.</p>
+
+    <div class="calculator-mode-switch" role="tablist" aria-label="Calculator currency">
+      <button type="button" id="usdForexModeBtn" class="active" role="tab" aria-selected="true" onclick="switchCalculatorMode('usd')">USD / Forex</button>
+      <button type="button" id="rmbModeBtn" role="tab" aria-selected="false" onclick="switchCalculatorMode('rmb')">RMB / Yuan</button>
+    </div>
+
+    <div id="usdForexMode" class="calculator-mode-panel">
 
     <section class="forex-card is-loading" id="forexCard" aria-labelledby="forexTitle">
       <div class="forex-card-head">
@@ -1709,6 +1754,77 @@
       </div>
     </div>
     <p class="calculator-hint">Keyboard: numbers, + − × ÷, Enter, Backspace, and Escape.</p>
+    </div>
+
+    <div id="rmbMode" class="calculator-mode-panel" hidden>
+      <div class="card rmb-calculator-card">
+        <h2 class="h2-emphasis">RMB / Yuan amount</h2>
+        <div class="field">
+          <label>Amount <span class="hint">CNY</span></label>
+          <div class="input-row">
+            <span class="prefix">¥</span>
+            <input type="number" id="rmbAmount" value="" placeholder="0" step="0.01" inputmode="decimal">
+          </div>
+        </div>
+        <div class="field">
+          <label>RMB → USD exchange rate <span class="hint">yuan per $1</span></label>
+          <div class="input-row">
+            <input type="number" id="rmbFxRate" value="7.20" step="0.0001" min="0" inputmode="decimal">
+            <span class="suffix">¥ / $</span>
+          </div>
+        </div>
+        <p class="rmb-calculator-note">Use the rate your bank or payment provider gives you. This is editable because live settlement rates can differ.</p>
+      </div>
+
+      <div class="card rmb-calculator-card">
+        <h2>International fees</h2>
+        <div class="field">
+          <label>Alipay international fee <span class="hint">default 3%</span></label>
+          <div class="input-row">
+            <input type="number" id="rmbAlipayRate" value="3" step="0.01" min="0" inputmode="decimal">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Credit-card forex fee <span class="hint">optional</span></label>
+          <div class="input-row">
+            <input type="number" id="rmbCardRate" value="" placeholder="0" step="0.01" min="0" inputmode="decimal">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card calculation-output rmb-calculator-card" id="rmbResultsCard" hidden>
+        <h2>Fee breakdown</h2>
+        <div class="line">
+          <div class="label">Amount before fees<span class="desc">entered RMB / yuan</span></div>
+          <div class="amt neutral" id="rmbOutGross">¥0.00</div>
+        </div>
+        <div class="line">
+          <div class="label">Alipay international fee<span class="desc" id="rmbDescAlipay">amount × 3%</span></div>
+          <div class="amt" id="rmbOutAlipay">-¥0.00</div>
+        </div>
+        <div class="line" id="rmbCardFeeLine" style="display:none;">
+          <div class="label">Credit-card forex fee<span class="desc" id="rmbDescCard">amount × 0%</span></div>
+          <div class="amt" id="rmbOutCard">-¥0.00</div>
+        </div>
+        <div class="line total">
+          <div class="label">Total fees</div>
+          <div class="amt" id="rmbOutTotalFees">-¥0.00</div>
+        </div>
+      </div>
+
+      <div class="payout calculation-output rmb-calculator-card" id="rmbPayout" hidden>
+        <div class="row hero">
+          <div class="k">You keep</div>
+          <div class="v" id="rmbOutNet">¥0.00</div>
+        </div>
+        <div class="row">
+          <div class="k">Approximate USD value</div>
+          <div class="v" id="rmbOutUsd">$0.00</div>
+        </div>
+      </div>
+    </div>
   </div>
 
 </div>
@@ -1724,6 +1840,7 @@
 <script>
   const el = id => document.getElementById(id);
   const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2);
+  const fmtYuan = n => (n < 0 ? '-¥' : '¥') + Math.abs(n).toFixed(2);
   const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
   const setOutputVisibility = (ids, visible) => {
     ids.forEach(id => { el(id).hidden = !visible; });
@@ -1742,6 +1859,21 @@
     document.body.classList.toggle('theme-ebay', tab === 'ebay');
     document.body.classList.toggle('theme-paypal', tab === 'paypal');
     document.body.classList.toggle('theme-calculator', tab === 'calculator');
+  }
+
+  function switchCalculatorMode(mode){
+    const isUsd = mode === 'usd';
+    el('usdForexMode').hidden = !isUsd;
+    el('rmbMode').hidden = isUsd;
+    el('usdForexModeBtn').classList.toggle('active', isUsd);
+    el('rmbModeBtn').classList.toggle('active', !isUsd);
+    el('usdForexModeBtn').setAttribute('aria-selected', String(isUsd));
+    el('rmbModeBtn').setAttribute('aria-selected', String(!isUsd));
+    el('calculatorTitle').textContent = isUsd ? 'Forex + Calculator' : 'RMB / Yuan Calculator';
+    el('calculatorSub').textContent = isUsd
+      ? 'Live USD reference rates and quick arithmetic.'
+      : "Calculate yuan fees with Alipay's international rate and an optional card forex fee.";
+    if(!isUsd) calcRmbCalculator();
   }
 
   // ============ LATEST USD FOREX RATES ============
@@ -1911,6 +2043,31 @@
     document.querySelectorAll('[data-calc-operator]').forEach(button => {
       button.classList.toggle('is-active', button.dataset.calcOperator === calculatorOperator);
     });
+  }
+
+  function calcRmbCalculator(){
+    const amount = parseFloat(el('rmbAmount').value) || 0;
+    const fxRate = parseFloat(el('rmbFxRate').value) || 0;
+    const alipayRate = parseFloat(el('rmbAlipayRate').value) || 0;
+    const cardRate = parseFloat(el('rmbCardRate').value) || 0;
+    const hasAmount = amount > 0;
+    setOutputVisibility(['rmbResultsCard','rmbPayout'], hasAmount);
+
+    const alipayFee = round2(amount * alipayRate / 100);
+    const cardFee = round2(amount * cardRate / 100);
+    const totalFees = round2(alipayFee + cardFee);
+    const net = round2(amount - totalFees);
+    const usdValue = fxRate > 0 ? round2(net / fxRate) : 0;
+
+    el('rmbDescAlipay').textContent = `amount × ${alipayRate.toFixed(2)}%`;
+    el('rmbOutGross').textContent = fmtYuan(amount);
+    el('rmbOutAlipay').textContent = '-' + fmtYuan(alipayFee);
+    el('rmbCardFeeLine').style.display = cardRate > 0 ? 'flex' : 'none';
+    el('rmbDescCard').textContent = `amount × ${cardRate.toFixed(2)}%`;
+    el('rmbOutCard').textContent = '-' + fmtYuan(cardFee);
+    el('rmbOutTotalFees').textContent = '-' + fmtYuan(totalFees);
+    el('rmbOutNet').textContent = fmtYuan(net);
+    el('rmbOutUsd').textContent = fxRate > 0 ? fmt(usdValue) : '—';
   }
 
   function clearCalculator(){
@@ -2124,6 +2281,12 @@
   });
 
   clearCalculator();
+
+  ['rmbAmount','rmbFxRate','rmbAlipayRate','rmbCardRate'].forEach(id => {
+    el(id).addEventListener('input', calcRmbCalculator);
+  });
+  calcRmbCalculator();
+  switchCalculatorMode('usd');
 
   // ============ EBAY LOGIC ============
 
