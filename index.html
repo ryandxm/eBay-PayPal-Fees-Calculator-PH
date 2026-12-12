@@ -623,16 +623,85 @@
     color:var(--calc-accent-text);
   }
   .calculator-mode-panel[hidden]{ display:none; }
-  .rmb-calculator-card{
+  .rmb-forex-card{
     max-width:400px;
     margin:0 auto 10px;
   }
-  .rmb-calculator-card .field:last-child{ margin-bottom:0; }
+  .rmb-fee-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:8px;
+  }
+  .rmb-fee-toggle{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex:1;
+    min-width:0;
+    color:var(--text-dim);
+    font-size:10.5px;
+    line-height:1.25;
+  }
+  .rmb-fee-toggle input{
+    width:15px;
+    height:15px;
+    margin:0;
+    accent-color:var(--calc-accent);
+    flex-shrink:0;
+  }
+  .rmb-fee-input{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    flex:0 0 132px;
+    padding:6px 8px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:9px;
+    color:var(--text-faint);
+    font:10px 'IBM Plex Mono', monospace;
+  }
+  .rmb-fee-input input{
+    min-width:0;
+    width:100%;
+    padding:0;
+    border:0;
+    outline:0;
+    background:transparent;
+    color:var(--text);
+    font:11px 'IBM Plex Mono', monospace;
+  }
+  .rmb-fee-input:has(input:disabled){ opacity:.5; }
+  .rmb-breakdown{
+    margin-top:9px;
+    padding-top:2px;
+    border-top:1px solid var(--calc-accent-line);
+  }
+  .rmb-breakdown .line{ padding:7px 0; }
+  .rmb-total-compact{
+    margin-top:9px;
+    padding-top:9px;
+    border-top:1px solid var(--calc-accent-line);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .rmb-total-compact .k{
+    color:var(--text);
+    font-size:13px;
+    font-weight:600;
+  }
+  .rmb-total-compact .v{
+    color:var(--calc-accent-text);
+    font:700 22px 'IBM Plex Mono', monospace;
+  }
   .rmb-calculator-note{
     color:var(--text-faint);
     font-size:10.5px;
     line-height:1.45;
-    margin:2px 0 0;
+    margin:7px 0 0;
   }
 
   .calculator-shell{
@@ -1757,63 +1826,51 @@
     </div>
 
     <div id="rmbMode" class="calculator-mode-panel" hidden>
-      <div class="card rmb-calculator-card">
-        <h2 class="h2-emphasis">RMB / Yuan amount</h2>
-        <div class="field">
-          <label>Amount <span class="hint">CNY</span></label>
-          <div class="input-row">
-            <span class="prefix">¥</span>
-            <input type="number" id="rmbAmount" value="" placeholder="0" step="0.01" inputmode="decimal">
+      <section class="forex-card rmb-forex-card" aria-labelledby="rmbTitle">
+        <div class="forex-card-head">
+          <div class="forex-card-title" id="rmbTitle"><span class="forex-live-dot" aria-hidden="true"></span>Live RMB → PHP</div>
+          <span class="forex-status" id="rmbRateStatus" role="status">Waiting for rate…</span>
+        </div>
+        <div class="forex-converter">
+          <label class="forex-field">
+            <span class="forex-code">RMB</span>
+            <input class="forex-amount" type="number" id="rmbAmount" value="" placeholder="0" step="0.01" inputmode="decimal" aria-label="Amount in RMB">
+          </label>
+          <span class="forex-equals" aria-hidden="true">=</span>
+          <div class="forex-field">
+            <output class="forex-result" id="rmbPhpRate" aria-live="polite">₱—</output>
+            <span class="forex-currency">PHP / RMB</span>
           </div>
         </div>
-        <div class="line rmb-rate-line">
-          <div class="label">Current RMB → PHP rate<span class="desc" id="rmbRateNote">Waiting for live rate…</span></div>
-          <div class="amt neutral" id="rmbPhpRate">₱—</div>
+        <div class="rmb-fee-row">
+          <label class="rmb-fee-toggle"><input type="checkbox" id="rmbUseCard" checked> Use Alipay-linked card</label>
+          <label class="rmb-fee-input">Extra forex <input type="number" id="rmbCardRate" value="" placeholder="0" step="0.01" min="0" inputmode="decimal"><span>%</span></label>
         </div>
-      </div>
+        <div class="forex-note" id="rmbRateNote">Live rate · Alipay adds 3% only over ¥200 when card is enabled</div>
 
-      <div class="card rmb-calculator-card">
-        <h2>Alipay international fee</h2>
-        <div class="line">
-          <div class="label">Automatic card fee<span class="desc" id="rmbFeeRule">No fee for purchases up to ¥200</span></div>
-          <div class="amt neutral" id="rmbFeeRate">0%</div>
-        </div>
-        <div class="field">
-          <label>Additional credit-card forex fee <span class="hint">optional</span></label>
-          <div class="input-row">
-            <input type="number" id="rmbCardRate" value="" placeholder="0" step="0.01" min="0" inputmode="decimal">
-            <span class="suffix">%</span>
+        <div class="rmb-breakdown calculation-output" id="rmbResultsCard" hidden>
+          <div class="line">
+            <div class="label">Xianyu purchase<span class="desc">entered RMB / yuan</span></div>
+            <div class="amt neutral" id="rmbOutGross">¥0.00</div>
+          </div>
+          <div class="line">
+            <div class="label">Alipay card fee<span class="desc" id="rmbDescAlipay">0% — wallet / ¥200 or less</span></div>
+            <div class="amt" id="rmbOutAlipay">¥0.00</div>
+          </div>
+          <div class="line" id="rmbCardFeeLine" style="display:none;">
+            <div class="label">Additional card forex fee<span class="desc" id="rmbDescCard">amount × 0%</span></div>
+            <div class="amt" id="rmbOutCard">¥0.00</div>
+          </div>
+          <div class="line total">
+            <div class="label">Total in RMB</div>
+            <div class="amt neutral" id="rmbOutTotalRmb">¥0.00</div>
           </div>
         </div>
-        <p class="rmb-calculator-note">Because your credit card is linked to Alipay, a 3% fee is added automatically when the Xianyu purchase exceeds ¥200. Add your card's own forex markup above only if it applies.</p>
-      </div>
-
-      <div class="card calculation-output rmb-calculator-card" id="rmbResultsCard" hidden>
-        <h2>Fee breakdown</h2>
-        <div class="line">
-          <div class="label">Xianyu purchase<span class="desc">entered RMB / yuan</span></div>
-          <div class="amt neutral" id="rmbOutGross">¥0.00</div>
-        </div>
-        <div class="line">
-          <div class="label">Alipay fee<span class="desc" id="rmbDescAlipay">0% — purchase is ¥200 or less</span></div>
-          <div class="amt" id="rmbOutAlipay">¥0.00</div>
-        </div>
-        <div class="line" id="rmbCardFeeLine" style="display:none;">
-          <div class="label">Additional card forex fee<span class="desc" id="rmbDescCard">amount × 0%</span></div>
-          <div class="amt" id="rmbOutCard">¥0.00</div>
-        </div>
-        <div class="line total">
-          <div class="label">Total in RMB</div>
-          <div class="amt neutral" id="rmbOutTotalRmb">¥0.00</div>
-        </div>
-      </div>
-
-      <div class="payout calculation-output rmb-calculator-card" id="rmbPayout" hidden>
-        <div class="row hero">
+        <div class="rmb-total-compact calculation-output" id="rmbPayout" hidden>
           <div class="k">Total charged in PHP</div>
           <div class="v" id="rmbOutPhp">₱0.00</div>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 
@@ -2038,27 +2095,33 @@
 
   function calcRmbCalculator(){
     const amount = parseFloat(el('rmbAmount').value) || 0;
-    const cardRate = parseFloat(el('rmbCardRate').value) || 0;
+    const useCard = el('rmbUseCard').checked;
+    const cardRate = useCard ? (parseFloat(el('rmbCardRate').value) || 0) : 0;
     const hasAmount = amount > 0;
     setOutputVisibility(['rmbResultsCard','rmbPayout'], hasAmount);
+    el('rmbCardRate').disabled = !useCard;
 
     const phpRate = Number.isFinite(forexRates.PHP) && Number.isFinite(forexRates.CNY) && forexRates.CNY > 0
       ? forexRates.PHP / forexRates.CNY
       : 0;
-    const alipayRate = amount > 200 ? 3 : 0;
+    const alipayRate = useCard && amount > 200 ? 3 : 0;
     const alipayFee = round2(amount * alipayRate / 100);
     const cardFee = round2(amount * cardRate / 100);
     const totalFees = round2(alipayFee + cardFee);
     const totalRmb = round2(amount + totalFees);
     const totalPhp = phpRate > 0 ? round2(totalRmb * phpRate) : 0;
+    const rateDate = forexRateDates.CNY || forexRateDates.PHP || '';
+    const rateDateLabel = rateDate ? formatForexDate(rateDate) : 'latest';
 
     el('rmbPhpRate').textContent = phpRate > 0 ? `₱${phpRate.toFixed(4)}` : '₱—';
+    el('rmbRateStatus').textContent = phpRate > 0
+      ? `Auto · ${forexLastCheckedTime || 'updating'}`
+      : 'Unavailable';
+    el('rmbRateStatus').title = `${rateDate ? `Rate date ${rateDateLabel}; ` : ''}${forexLastCheckedTime ? `last checked ${forexLastCheckedTime}` : 'not yet checked'}`;
     el('rmbRateNote').textContent = phpRate > 0
-      ? `Live rate · 1 RMB = ₱${phpRate.toFixed(4)}`
-      : 'Live rate unavailable — retry the USD forex feed';
-    el('rmbFeeRule').textContent = amount > 200 ? '3% applied — purchase exceeds ¥200' : 'No fee — purchase is ¥200 or less';
-    el('rmbFeeRate').textContent = `${alipayRate.toFixed(0)}%`;
-    el('rmbDescAlipay').textContent = alipayRate > 0 ? 'amount × 3% (over ¥200)' : '0% — purchase is ¥200 or less';
+      ? `${rateDateLabel} · Frankfurter blend · 1 RMB = ₱${phpRate.toFixed(4)}`
+      : 'Live rate unavailable · refresh exchange rates';
+    el('rmbDescAlipay').textContent = alipayRate > 0 ? 'amount × 3% (over ¥200)' : !useCard ? '0% — paid from wallet' : '0% — purchase is ¥200 or less';
     el('rmbOutGross').textContent = fmtYuan(amount);
     el('rmbOutAlipay').textContent = alipayFee > 0 ? '+' + fmtYuan(alipayFee) : fmtYuan(0);
     el('rmbCardFeeLine').style.display = cardRate > 0 ? 'flex' : 'none';
@@ -2283,6 +2346,7 @@
   ['rmbAmount','rmbCardRate'].forEach(id => {
     el(id).addEventListener('input', calcRmbCalculator);
   });
+  el('rmbUseCard').addEventListener('change', calcRmbCalculator);
   calcRmbCalculator();
   switchCalculatorMode('usd');
 
