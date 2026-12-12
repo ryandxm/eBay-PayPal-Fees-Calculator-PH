@@ -1758,7 +1758,7 @@
 
     <div class="calculator-mode-switch" role="tablist" aria-label="Calculator currency">
       <button type="button" id="usdForexModeBtn" class="active" role="tab" aria-selected="true" onclick="switchCalculatorMode('usd')">USD / Forex</button>
-      <button type="button" id="rmbModeBtn" role="tab" aria-selected="false" onclick="switchCalculatorMode('rmb')">RMB / Yuan</button>
+      <button type="button" id="rmbModeBtn" role="tab" aria-selected="false" onclick="switchCalculatorMode('rmb')">RMB / Alipay</button>
     </div>
 
     <div id="usdForexMode" class="calculator-mode-panel">
@@ -1941,7 +1941,7 @@
     el('rmbModeBtn').classList.toggle('active', !isUsd);
     el('usdForexModeBtn').setAttribute('aria-selected', String(isUsd));
     el('rmbModeBtn').setAttribute('aria-selected', String(!isUsd));
-    el('calculatorTitle').textContent = isUsd ? 'Forex + Calculator' : 'RMB / Yuan Calculator';
+    el('calculatorTitle').textContent = isUsd ? 'Forex + Calculator' : 'RMB / Alipay Calculator';
     el('calculatorSub').textContent = isUsd
       ? 'Live USD reference rates and quick arithmetic.'
       : 'Live RMB → PHP at a glance, then calculate your Xianyu total.';
