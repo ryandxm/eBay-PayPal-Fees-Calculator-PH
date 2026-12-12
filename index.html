@@ -1859,7 +1859,9 @@
       </section>
 
       <section class="card rmb-purchase-card" aria-labelledby="rmbPurchaseTitle">
-        <h2 class="h2-emphasis" id="rmbPurchaseTitle">Calculate Xianyu purchase</h2>
+        <h2 class="h2-emphasis" id="rmbPurchaseTitle">Calculate Xianyu purchase<span class="title-with-info"><button type="button" class="sup-info-btn" data-target="rmbFeeNote" aria-label="About debit and credit card fees">ⓘ</button><div class="floating-note" id="rmbFeeNote">
+          <strong>Debit/credit card fee</strong> — when the Alipay-linked card option is checked, purchases over ¥200 automatically add a 3% Alipay card fee. Wallet payments skip this fee. The extra forex field is for your debit/credit card’s own foreign-exchange markup and only applies when card payment is enabled.
+        </div></span></h2>
         <div class="field">
           <label>Amount <span class="hint">RMB / yuan</span></label>
           <div class="input-row">
@@ -1871,8 +1873,6 @@
           <label class="rmb-fee-toggle"><input type="checkbox" id="rmbUseCard" checked> Use Alipay-linked card</label>
           <label class="rmb-fee-input">Extra forex <input type="number" id="rmbCardRate" value="" placeholder="0" step="0.01" min="0" inputmode="decimal"><span>%</span></label>
         </div>
-        <p class="rmb-calculator-note">Card payments add 3% automatically above ¥200. Wallet payments skip that fee. Add your card’s own forex markup only when it applies.</p>
-
         <div class="rmb-breakdown calculation-output" id="rmbResultsCard" hidden>
           <div class="line">
             <div class="label">Xianyu purchase<span class="desc">entered RMB / yuan</span></div>
