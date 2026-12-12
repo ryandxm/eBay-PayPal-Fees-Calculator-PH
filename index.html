@@ -623,9 +623,19 @@
     color:var(--calc-accent-text);
   }
   .calculator-mode-panel[hidden]{ display:none; }
-  .rmb-forex-card{
+  .rmb-live-card,
+  .rmb-purchase-card{
     max-width:400px;
     margin:0 auto 10px;
+  }
+  .rmb-live-card .forex-amount{
+    color:var(--text-dim);
+  }
+  .rmb-purchase-card{
+    padding:18px;
+  }
+  .rmb-purchase-card h2{
+    margin-bottom:14px;
   }
   .rmb-fee-row{
     display:flex;
@@ -1826,27 +1836,42 @@
     </div>
 
     <div id="rmbMode" class="calculator-mode-panel" hidden>
-      <section class="forex-card rmb-forex-card" aria-labelledby="rmbTitle">
+      <section class="forex-card rmb-live-card" id="rmbForexCard" aria-labelledby="rmbTitle">
         <div class="forex-card-head">
           <div class="forex-card-title" id="rmbTitle"><span class="forex-live-dot" aria-hidden="true"></span>Live RMB → PHP</div>
-          <span class="forex-status" id="rmbRateStatus" role="status">Waiting for rate…</span>
+          <div class="forex-status-wrap">
+            <span class="forex-status" id="rmbRateStatus" role="status">Waiting for rate…</span>
+            <button type="button" class="forex-refresh" id="rmbRefreshBtn" aria-label="Refresh exchange rates" title="Refresh exchange rates">↻</button>
+          </div>
         </div>
         <div class="forex-converter">
-          <label class="forex-field">
+          <div class="forex-field">
             <span class="forex-code">RMB</span>
-            <input class="forex-amount" type="number" id="rmbAmount" value="" placeholder="0" step="0.01" inputmode="decimal" aria-label="Amount in RMB">
-          </label>
+            <output class="forex-amount rmb-live-amount">1</output>
+          </div>
           <span class="forex-equals" aria-hidden="true">=</span>
           <div class="forex-field">
             <output class="forex-result" id="rmbPhpRate" aria-live="polite">₱—</output>
             <span class="forex-currency">PHP / RMB</span>
           </div>
         </div>
+        <div class="forex-note" id="rmbRateNote">Live rate · checking source…</div>
+      </section>
+
+      <section class="card rmb-purchase-card" aria-labelledby="rmbPurchaseTitle">
+        <h2 class="h2-emphasis" id="rmbPurchaseTitle">Calculate Xianyu purchase</h2>
+        <div class="field">
+          <label>Amount <span class="hint">RMB / yuan</span></label>
+          <div class="input-row">
+            <span class="prefix">¥</span>
+            <input type="number" id="rmbAmount" value="" placeholder="0" step="0.01" inputmode="decimal" aria-label="Amount in RMB">
+          </div>
+        </div>
         <div class="rmb-fee-row">
           <label class="rmb-fee-toggle"><input type="checkbox" id="rmbUseCard" checked> Use Alipay-linked card</label>
           <label class="rmb-fee-input">Extra forex <input type="number" id="rmbCardRate" value="" placeholder="0" step="0.01" min="0" inputmode="decimal"><span>%</span></label>
         </div>
-        <div class="forex-note" id="rmbRateNote">Live rate · Alipay adds 3% only over ¥200 when card is enabled</div>
+        <p class="rmb-calculator-note">Card payments add 3% automatically above ¥200. Wallet payments skip that fee. Add your card’s own forex markup only when it applies.</p>
 
         <div class="rmb-breakdown calculation-output" id="rmbResultsCard" hidden>
           <div class="line">
@@ -1919,7 +1944,7 @@
     el('calculatorTitle').textContent = isUsd ? 'Forex + Calculator' : 'RMB / Yuan Calculator';
     el('calculatorSub').textContent = isUsd
       ? 'Live USD reference rates and quick arithmetic.'
-      : "Calculate yuan fees with Alipay's international rate and an optional card forex fee.";
+      : 'Live RMB → PHP at a glance, then calculate your Xianyu total.';
     if(!isUsd) calcRmbCalculator();
   }
 
@@ -1974,13 +1999,13 @@
   async function fetchForexRates(){
     if(forexFetchInFlight) return;
     const card = el('forexCard');
-    const refreshButton = el('forexRefreshBtn');
+    const refreshButtons = [el('forexRefreshBtn'), el('rmbRefreshBtn')].filter(Boolean);
     const hadValidRates = Object.keys(forexRates).length > 0;
     forexFetchInFlight = true;
     forexLastRefreshAt = Date.now();
     card.classList.add('is-loading');
     card.classList.remove('has-error');
-    refreshButton.disabled = true;
+    refreshButtons.forEach(button => { button.disabled = true; });
     el('forexStatus').textContent = hadValidRates ? 'Refreshing…' : 'Connecting…';
     try{
       const response = await fetch(FOREX_API_URL, { cache: 'no-store' });
@@ -2022,7 +2047,7 @@
       }
     } finally {
       forexFetchInFlight = false;
-      refreshButton.disabled = false;
+      refreshButtons.forEach(button => { button.disabled = false; });
     }
   }
 
@@ -2034,6 +2059,7 @@
   el('forexAmount').addEventListener('input', renderForexConversion);
   el('forexCurrency').addEventListener('change', renderForexConversion);
   el('forexRefreshBtn').addEventListener('click', fetchForexRates);
+  el('rmbRefreshBtn').addEventListener('click', fetchForexRates);
   window.setInterval(refreshForexIfDue, FOREX_AUTO_REFRESH_MS);
   window.addEventListener('focus', refreshForexIfDue);
   window.addEventListener('online', fetchForexRates);
