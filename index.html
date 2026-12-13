@@ -688,9 +688,12 @@
   .rmb-card-fee-label{
     flex:0 0 48px;
     width:48px;
-    color:var(--text-dim);
+    color:var(--text-faint);
     font-size:10.5px;
     line-height:1.05;
+  }
+  .rmb-card-fee-line:has(input:not(:disabled)) .rmb-card-fee-label{
+    color:var(--text-dim);
   }
   .rmb-fee-input input{
     flex:1;
@@ -1909,7 +1912,7 @@
           </div>
         </div>
         <div class="rmb-fee-row">
-          <label class="rmb-fee-toggle"><input type="checkbox" id="rmbUseCard" checked> Use Alipay-linked card</label>
+          <label class="rmb-fee-toggle"><input type="checkbox" id="rmbUseCard"> Use Alipay-linked card</label>
           <div class="rmb-card-fee-line">
             <span class="rmb-card-fee-label">Card forex rate</span>
             <label class="rmb-fee-input"><input type="number" id="rmbCardRate" value="" placeholder="0" aria-label="Card forex rate" step="0.01" min="0" inputmode="decimal"><span>%</span></label>
