@@ -51,12 +51,6 @@
     --calc-accent-line: #F0D18A;
     --calc-accent-text: #93630F;
 
-    /* USD / Forex red palette */
-    --usd-accent: #D7675D;
-    --usd-accent-dim: #FBE5E2;
-    --usd-accent-line: #EFC0BA;
-    --usd-accent-text: #A34136;
-
     --accent: var(--ebay-accent);
     --accent-dim: var(--ebay-accent-dim);
     --accent-line: var(--ebay-accent-line);
@@ -79,13 +73,6 @@
     --accent-line: var(--calc-accent-line);
     --accent-text: var(--calc-accent-text);
   }
-  body.theme-calculator.calculator-mode-usd{
-    --calc-accent: var(--usd-accent);
-    --calc-accent-dim: var(--usd-accent-dim);
-    --calc-accent-line: var(--usd-accent-line);
-    --calc-accent-text: var(--usd-accent-text);
-  }
-
   /* Dark palette: applies automatically via system Appearance setting,
      unless overridden by the manual in-app toggle (adds/removes these classes
      on <html>). Also applies directly when the toggle forces dark mode. */
@@ -116,11 +103,6 @@
     --calc-accent-dim: #3B301A;
     --calc-accent-line: #6D5725;
     --calc-accent-text: #FFD978;
-
-    --usd-accent: #E57C73;
-    --usd-accent-dim: #3A2423;
-    --usd-accent-line: #73433F;
-    --usd-accent-text: #FFAAA2;
 
     --warn-text: #E8C97A;
     --warn-bg: #362B14;
@@ -154,11 +136,6 @@
       --calc-accent-dim: #3B301A;
       --calc-accent-line: #6D5725;
       --calc-accent-text: #FFD978;
-
-      --usd-accent: #E57C73;
-      --usd-accent-dim: #3A2423;
-      --usd-accent-line: #73433F;
-      --usd-accent-text: #FFAAA2;
 
       --warn-text: #E8C97A;
       --warn-bg: #362B14;
@@ -868,6 +845,12 @@
   }
 
   @media (max-width: 600px){
+    /* Keep iOS Safari from zooming the page when a form control receives focus. */
+    input,
+    select,
+    textarea{
+      font-size:16px !important;
+    }
     body.theme-calculator .wrap{
       padding-top: calc(var(--header-height) + env(safe-area-inset-top) + 14px);
     }
