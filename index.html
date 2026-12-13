@@ -1924,13 +1924,17 @@
             <div class="label">Alipay-linked card fee<span class="desc" id="rmbDescAlipay">0% — wallet / ¥200 or less</span></div>
             <div class="amt" id="rmbOutAlipay">¥0.00</div>
           </div>
-          <div class="line" id="rmbCardFeeLine" style="display:none;">
-            <div class="label">Card forex markup fee<span class="desc" id="rmbDescCard">converted PHP × 0%</span></div>
-            <div class="amt" id="rmbOutCard">₱0.00</div>
-          </div>
           <div class="line total">
             <div class="label">Total before card markup<span class="desc">RMB + Alipay fee</span></div>
             <div class="amt neutral" id="rmbOutTotalRmb">¥0.00</div>
+          </div>
+          <div class="line">
+            <div class="label">PHP subtotal before card markup<span class="desc">RMB total × live rate</span></div>
+            <div class="amt neutral" id="rmbOutPhpSubtotal">₱0.00</div>
+          </div>
+          <div class="line" id="rmbCardFeeLine" style="display:none;">
+            <div class="label">Card forex markup fee<span class="desc" id="rmbDescCard">converted PHP × 0%</span></div>
+            <div class="amt" id="rmbOutCard">₱0.00</div>
           </div>
         </div>
         <div class="rmb-total-compact calculation-output" id="rmbPayout" hidden>
@@ -2199,6 +2203,7 @@
     el('rmbDescCard').textContent = `converted PHP × ${cardRate.toFixed(2)}%`;
     el('rmbOutCard').textContent = cardFeePhp > 0 ? '+' + fmtPhp(cardFeePhp) : fmtPhp(0);
     el('rmbOutTotalRmb').textContent = fmtYuan(totalRmb);
+    el('rmbOutPhpSubtotal').textContent = phpRate > 0 ? fmtPhp(convertedPhp) : '₱—';
     el('rmbOutPhp').textContent = phpRate > 0 ? `₱${totalPhp.toFixed(2)}` : '₱—';
   }
 
