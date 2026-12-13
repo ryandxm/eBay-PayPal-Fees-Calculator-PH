@@ -1859,8 +1859,8 @@
       </section>
 
       <section class="card rmb-purchase-card" aria-labelledby="rmbPurchaseTitle">
-        <h2 class="h2-emphasis" id="rmbPurchaseTitle">Calculate Xianyu purchase<span class="title-with-info"><button type="button" class="sup-info-btn" data-target="rmbFeeNote" aria-label="About debit and credit card fees">ⓘ</button><div class="floating-note" id="rmbFeeNote">
-          <strong>Debit/credit card fee</strong> — when the Alipay-linked card option is checked, purchases over ¥200 automatically add a 3% Alipay card fee. Wallet payments skip this fee. The extra forex field is for your debit/credit card’s own foreign-exchange markup and only applies when card payment is enabled.
+        <h2 class="h2-emphasis" id="rmbPurchaseTitle">Calculate Xianyu purchase<span class="title-with-info"><button type="button" class="sup-info-btn" data-target="rmbFeeNote" aria-label="About Alipay-linked international card fees">ⓘ</button><div class="floating-note" id="rmbFeeNote">
+          <strong>Alipay-linked international card fees</strong> — when the Alipay-linked debit/credit card option is checked, purchases over ¥200 automatically add a 3% card fee. Wallet payments skip this fee. The card forex markup field is for your debit/credit card’s own foreign-exchange markup and only applies when card payment is enabled.
         </div></span></h2>
         <div class="field">
           <label>Amount <span class="hint">RMB / yuan</span></label>
@@ -1871,7 +1871,7 @@
         </div>
         <div class="rmb-fee-row">
           <label class="rmb-fee-toggle"><input type="checkbox" id="rmbUseCard" checked> Use Alipay-linked card</label>
-          <label class="rmb-fee-input">Extra forex <input type="number" id="rmbCardRate" value="" placeholder="0" step="0.01" min="0" inputmode="decimal"><span>%</span></label>
+          <label class="rmb-fee-input">Card forex markup <input type="number" id="rmbCardRate" value="" placeholder="0" step="0.01" min="0" inputmode="decimal"><span>%</span></label>
         </div>
         <div class="rmb-breakdown calculation-output" id="rmbResultsCard" hidden>
           <div class="line">
@@ -1879,11 +1879,11 @@
             <div class="amt neutral" id="rmbOutGross">¥0.00</div>
           </div>
           <div class="line">
-            <div class="label">Alipay debit/credit fee<span class="desc" id="rmbDescAlipay">0% — wallet / ¥200 or less</span></div>
+            <div class="label">Alipay-linked card fee<span class="desc" id="rmbDescAlipay">0% — wallet / ¥200 or less</span></div>
             <div class="amt" id="rmbOutAlipay">¥0.00</div>
           </div>
           <div class="line" id="rmbCardFeeLine" style="display:none;">
-            <div class="label">Additional card forex fee<span class="desc" id="rmbDescCard">amount × 0%</span></div>
+            <div class="label">Card forex markup<span class="desc" id="rmbDescCard">amount × 0%</span></div>
             <div class="amt" id="rmbOutCard">¥0.00</div>
           </div>
           <div class="line total">
