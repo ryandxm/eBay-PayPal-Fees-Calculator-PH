@@ -1899,7 +1899,7 @@
 
       <section class="card rmb-purchase-card" aria-labelledby="rmbPurchaseTitle">
         <h2 class="h2-emphasis" id="rmbPurchaseTitle">Calculate Xianyu purchase<span class="title-with-info"><button type="button" class="sup-info-btn" data-target="rmbFeeNote" aria-label="About Alipay-linked international card fees">ⓘ</button><div class="floating-note" id="rmbFeeNote">
-          <strong>Alipay-linked international card fees</strong> — when the Alipay-linked debit/credit card option is checked, purchases over ¥200 automatically add a 3% card fee. Wallet payments skip this fee. The card forex markup field is for your debit/credit card’s own foreign-exchange markup and only applies when card payment is enabled.
+          <strong>Alipay-linked international card fees</strong> — when the Alipay-linked debit/credit card option is checked, purchases over ¥200 automatically add a 3% card fee. Wallet payments skip this fee. Your card’s own forex markup is applied after the card network converts the RMB total to PHP, matching how a Philippine-issued card is billed.
         </div></span></h2>
         <div class="field">
           <label>Amount <span class="hint">RMB / yuan</span></label>
@@ -1925,11 +1925,11 @@
             <div class="amt" id="rmbOutAlipay">¥0.00</div>
           </div>
           <div class="line" id="rmbCardFeeLine" style="display:none;">
-            <div class="label">Card forex markup fee<span class="desc" id="rmbDescCard">amount × 0%</span></div>
-            <div class="amt" id="rmbOutCard">¥0.00</div>
+            <div class="label">Card forex markup fee<span class="desc" id="rmbDescCard">converted PHP × 0%</span></div>
+            <div class="amt" id="rmbOutCard">₱0.00</div>
           </div>
           <div class="line total">
-            <div class="label">Total in RMB</div>
+            <div class="label">Total before card markup<span class="desc">RMB + Alipay fee</span></div>
             <div class="amt neutral" id="rmbOutTotalRmb">¥0.00</div>
           </div>
         </div>
@@ -1955,6 +1955,7 @@
   const el = id => document.getElementById(id);
   const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2);
   const fmtYuan = n => (n < 0 ? '-¥' : '¥') + Math.abs(n).toFixed(2);
+  const fmtPhp = n => (n < 0 ? '-₱' : '₱') + Math.abs(n).toFixed(2);
   const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
   const setOutputVisibility = (ids, visible) => {
     ids.forEach(id => { el(id).hidden = !visible; });
@@ -2176,10 +2177,10 @@
       : 0;
     const alipayRate = useCard && amount > 200 ? 3 : 0;
     const alipayFee = round2(amount * alipayRate / 100);
-    const cardFee = round2(amount * cardRate / 100);
-    const totalFees = round2(alipayFee + cardFee);
-    const totalRmb = round2(amount + totalFees);
-    const totalPhp = phpRate > 0 ? round2(totalRmb * phpRate) : 0;
+    const totalRmb = round2(amount + alipayFee);
+    const convertedPhp = phpRate > 0 ? round2(totalRmb * phpRate) : 0;
+    const cardFeePhp = round2(convertedPhp * cardRate / 100);
+    const totalPhp = round2(convertedPhp + cardFeePhp);
     const rateDate = forexRateDates.CNY || forexRateDates.PHP || '';
     const rateDateLabel = rateDate ? formatForexDate(rateDate) : 'latest';
 
@@ -2195,8 +2196,8 @@
     el('rmbOutGross').textContent = fmtYuan(amount);
     el('rmbOutAlipay').textContent = alipayFee > 0 ? '+' + fmtYuan(alipayFee) : fmtYuan(0);
     el('rmbCardFeeLine').style.display = cardRate > 0 ? 'flex' : 'none';
-    el('rmbDescCard').textContent = `amount × ${cardRate.toFixed(2)}%`;
-    el('rmbOutCard').textContent = cardFee > 0 ? '+' + fmtYuan(cardFee) : fmtYuan(0);
+    el('rmbDescCard').textContent = `converted PHP × ${cardRate.toFixed(2)}%`;
+    el('rmbOutCard').textContent = cardFeePhp > 0 ? '+' + fmtPhp(cardFeePhp) : fmtPhp(0);
     el('rmbOutTotalRmb').textContent = fmtYuan(totalRmb);
     el('rmbOutPhp').textContent = phpRate > 0 ? `₱${totalPhp.toFixed(2)}` : '₱—';
   }
