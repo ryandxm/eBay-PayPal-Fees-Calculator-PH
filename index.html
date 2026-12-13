@@ -51,6 +51,12 @@
     --calc-accent-line: #F0D18A;
     --calc-accent-text: #93630F;
 
+    /* USD / Forex red palette */
+    --usd-accent: #D7675D;
+    --usd-accent-dim: #FBE5E2;
+    --usd-accent-line: #EFC0BA;
+    --usd-accent-text: #A34136;
+
     --accent: var(--ebay-accent);
     --accent-dim: var(--ebay-accent-dim);
     --accent-line: var(--ebay-accent-line);
@@ -72,6 +78,12 @@
     --accent-dim: var(--calc-accent-dim);
     --accent-line: var(--calc-accent-line);
     --accent-text: var(--calc-accent-text);
+  }
+  body.theme-calculator.calculator-mode-usd{
+    --calc-accent: var(--usd-accent);
+    --calc-accent-dim: var(--usd-accent-dim);
+    --calc-accent-line: var(--usd-accent-line);
+    --calc-accent-text: var(--usd-accent-text);
   }
 
   /* Dark palette: applies automatically via system Appearance setting,
@@ -105,6 +117,11 @@
     --calc-accent-line: #6D5725;
     --calc-accent-text: #FFD978;
 
+    --usd-accent: #E57C73;
+    --usd-accent-dim: #3A2423;
+    --usd-accent-line: #73433F;
+    --usd-accent-text: #FFAAA2;
+
     --warn-text: #E8C97A;
     --warn-bg: #362B14;
     --warn-border: #5C4A20;
@@ -137,6 +154,11 @@
       --calc-accent-dim: #3B301A;
       --calc-accent-line: #6D5725;
       --calc-accent-text: #FFD978;
+
+      --usd-accent: #E57C73;
+      --usd-accent-dim: #3A2423;
+      --usd-accent-line: #73433F;
+      --usd-accent-text: #FFAAA2;
 
       --warn-text: #E8C97A;
       --warn-bg: #362B14;
@@ -638,8 +660,7 @@
     margin-bottom:14px;
   }
   .rmb-fee-row{
-    display:flex;
-    align-items:center;
+    display:grid;
     gap:8px;
     margin-top:8px;
   }
@@ -647,7 +668,7 @@
     display:flex;
     align-items:center;
     gap:6px;
-    flex:1;
+    width:100%;
     min-width:0;
     color:var(--text-dim);
     font-size:10.5px;
@@ -660,11 +681,19 @@
     accent-color:var(--calc-accent);
     flex-shrink:0;
   }
+  .rmb-card-fee-line{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+  }
   .rmb-fee-input{
     display:flex;
     align-items:center;
     gap:4px;
+    justify-content:flex-end;
     flex:0 0 132px;
+    width:132px;
     padding:6px 8px;
     background:var(--panel-2);
     border:1px solid var(--line);
@@ -672,9 +701,16 @@
     color:var(--text-faint);
     font:10px 'IBM Plex Mono', monospace;
   }
-  .rmb-fee-input input{
+  .rmb-card-fee-label{
+    flex:1;
     min-width:0;
-    width:100%;
+    color:var(--text-dim);
+    font-size:10.5px;
+    line-height:1.25;
+  }
+  .rmb-fee-input input{
+    flex:0 0 132px;
+    min-width:132px;
     padding:0;
     border:0;
     outline:0;
@@ -1871,7 +1907,10 @@
         </div>
         <div class="rmb-fee-row">
           <label class="rmb-fee-toggle"><input type="checkbox" id="rmbUseCard" checked> Use Alipay-linked card</label>
-          <label class="rmb-fee-input">Card forex markup <input type="number" id="rmbCardRate" value="" placeholder="0" step="0.01" min="0" inputmode="decimal"><span>%</span></label>
+          <div class="rmb-card-fee-line">
+            <span class="rmb-card-fee-label">Debit/credit card forex markup fee</span>
+            <label class="rmb-fee-input"><input type="number" id="rmbCardRate" value="" placeholder="card forex rate" aria-label="Card forex rate" step="0.01" min="0" inputmode="decimal"><span>%</span></label>
+          </div>
         </div>
         <div class="rmb-breakdown calculation-output" id="rmbResultsCard" hidden>
           <div class="line">
@@ -1935,6 +1974,8 @@
 
   function switchCalculatorMode(mode){
     const isUsd = mode === 'usd';
+    document.body.classList.toggle('calculator-mode-usd', isUsd);
+    document.body.classList.toggle('calculator-mode-rmb', !isUsd);
     el('usdForexMode').hidden = !isUsd;
     el('rmbMode').hidden = isUsd;
     el('usdForexModeBtn').classList.toggle('active', isUsd);
