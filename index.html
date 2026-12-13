@@ -731,6 +731,17 @@
     color:var(--calc-accent-text);
     font:700 22px 'IBM Plex Mono', monospace;
   }
+  .rmb-total-value{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:3px;
+  }
+  .rmb-total-comparison{
+    color:var(--text-faint);
+    font:10px 'IBM Plex Mono', monospace;
+    white-space:nowrap;
+  }
   .rmb-calculator-note{
     color:var(--text-faint);
     font-size:10.5px;
@@ -1938,7 +1949,10 @@
         </div>
         <div class="rmb-total-compact calculation-output" id="rmbPayout" hidden>
           <div class="k">Total charged in PHP</div>
-          <div class="v" id="rmbOutPhp">0.00</div>
+          <div class="rmb-total-value">
+            <div class="v" id="rmbOutPhp">0.00</div>
+            <div class="rmb-total-comparison" id="rmbWalletComparison" hidden>Wallet balance <span id="rmbOutWalletPhp">0.00</span> · Difference <span id="rmbOutWalletDifference">0.00</span></div>
+          </div>
         </div>
       </section>
     </div>
@@ -2185,6 +2199,8 @@
     const convertedPhp = phpRate > 0 ? round2(totalRmb * phpRate) : 0;
     const cardFeePhp = round2(convertedPhp * cardRate / 100);
     const totalPhp = round2(convertedPhp + cardFeePhp);
+    const walletPhp = phpRate > 0 ? round2(amount * phpRate) : 0;
+    const walletDifference = round2(totalPhp - walletPhp);
     const rateDate = forexRateDates.CNY || forexRateDates.PHP || '';
     const rateDateLabel = rateDate ? formatForexDate(rateDate) : 'latest';
 
@@ -2206,6 +2222,9 @@
     el('rmbOutCard').textContent = cardFeePhp > 0 ? '+' + fmtPhp(cardFeePhp) : fmtPhp(0);
     el('rmbOutPhpSubtotal').textContent = phpRate > 0 ? fmtPhp(convertedPhp) : '₱—';
     el('rmbOutPhp').textContent = phpRate > 0 ? fmtPlain(totalPhp) : '—';
+    el('rmbWalletComparison').hidden = !(useCard && phpRate > 0);
+    el('rmbOutWalletPhp').textContent = fmtPlain(walletPhp);
+    el('rmbOutWalletDifference').textContent = walletDifference > 0 ? '+' + fmtPlain(walletDifference) : fmtPlain(walletDifference);
   }
 
   function clearCalculator(){
