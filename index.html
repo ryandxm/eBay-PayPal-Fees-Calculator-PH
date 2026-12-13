@@ -664,19 +664,19 @@
   .rmb-card-fee-line{
     display:flex;
     align-items:center;
-    gap:8px;
-    flex:0 0 150px;
-    min-width:150px;
+    gap:3px;
+    flex:0 0 140px;
+    min-width:140px;
   }
   .rmb-fee-input{
     display:flex;
     align-items:center;
-    gap:4px;
+    gap:3px;
     justify-content:flex-end;
     flex:1;
     width:auto;
     min-width:0;
-    padding:6px 8px;
+    padding:6px;
     background:var(--panel-2);
     border:1px solid var(--line);
     border-radius:9px;
@@ -691,8 +691,9 @@
     line-height:1.05;
   }
   .rmb-fee-input input{
-    flex:0 0 132px;
-    min-width:132px;
+    flex:1;
+    width:100%;
+    min-width:0;
     padding:0;
     border:0;
     outline:0;
@@ -1883,7 +1884,7 @@
           </div>
           <span class="forex-equals" aria-hidden="true">=</span>
           <div class="forex-field">
-            <output class="forex-result" id="rmbPhpRate" aria-live="polite">₱—</output>
+            <output class="forex-result" id="rmbPhpRate" aria-live="polite">—</output>
             <span class="forex-currency">PHP</span>
           </div>
         </div>
@@ -2176,13 +2177,13 @@
     const rateDate = forexRateDates.CNY || forexRateDates.PHP || '';
     const rateDateLabel = rateDate ? formatForexDate(rateDate) : 'latest';
 
-    el('rmbPhpRate').textContent = phpRate > 0 ? `₱${phpRate.toFixed(4)}` : '₱—';
+    el('rmbPhpRate').textContent = phpRate > 0 ? phpRate.toFixed(4) : '—';
     el('rmbRateStatus').textContent = phpRate > 0
       ? `Auto · ${forexLastCheckedTime || 'updating'}`
       : 'Unavailable';
     el('rmbRateStatus').title = `${rateDate ? `Rate date ${rateDateLabel}; ` : ''}${forexLastCheckedTime ? `last checked ${forexLastCheckedTime}` : 'not yet checked'}`;
     el('rmbRateNote').textContent = phpRate > 0
-      ? `${rateDateLabel} · Frankfurter blend · 1 RMB = ₱${phpRate.toFixed(4)}`
+      ? `${rateDateLabel} · Frankfurter blend · 1 RMB = ${phpRate.toFixed(4)} PHP`
       : 'Live rate unavailable · refresh exchange rates';
     el('rmbDescAlipay').textContent = alipayRate > 0 ? 'amount × 3% (over ¥200)' : !useCard ? '0% — paid from wallet' : '0% — purchase is ¥200 or less';
     el('rmbOutGross').textContent = fmtYuan(amount);
