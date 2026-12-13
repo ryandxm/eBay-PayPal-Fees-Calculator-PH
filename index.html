@@ -739,15 +739,16 @@
   }
   .rmb-total-comparison{
     color:var(--text-faint);
-    font:10px 'IBM Plex Mono', monospace;
+    font:9px 'IBM Plex Mono', monospace;
     display:flex;
     flex-direction:column;
     align-items:flex-end;
     gap:1px;
-    max-width:170px;
+    max-width:190px;
     text-align:right;
     line-height:1.25;
   }
+  .rmb-total-comparison[hidden]{ display:none; }
   .rmb-calculator-note{
     color:var(--text-faint);
     font-size:10.5px;
@@ -1958,7 +1959,7 @@
           <div class="rmb-total-value">
             <div class="v" id="rmbOutPhp">0.00</div>
             <div class="rmb-total-comparison" id="rmbWalletComparison" hidden>
-              <span>Compared with <span id="rmbOutWalletPhp">₱0.00</span> via wallet balance</span>
+              <span>Wallet balance <span id="rmbOutWalletPhp">₱0.00</span></span>
               <span>Save <span id="rmbOutWalletDifference">₱0.00</span></span>
             </div>
           </div>
